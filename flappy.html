@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Flappy Amor ❤️</title>
+  <style>
+    body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: linear-gradient(to bottom, #ff9a9e, #fad0c4); font-family: Arial, sans-serif; }
+    #game { position: relative; width: 400px; height: 600px; background: #fff; overflow: hidden; border: 3px solid #e91e63; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    #player { position: absolute; left: 50px; top: 250px; font-size: 40px; }
+    .pipe { position: absolute; width: 60px; background-color: #4caf50; }
+    #score { position: absolute; top: 10px; left: 10px; font-size: 18px; color: #e91e63; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="score">Pontos: 0</div>
+    <div id="player">❤️</div>
+  </div>
+
+  <script>
+    const game = document.getElementById("game");
+    const player = document.getElementById("player");
+    const scoreText = document.getElementById("score");
+    let playerTop = 250;
+    let velocity = 0;
+    let gravity = 0.6;
+    let jumpStrength = -10;
+    let score = 0;
+    let pipes = [];
+
+    document.addEventListener("keydown", () => jump());
+    document.addEventListener("click", () => jump());
+
+    function jump() { velocity = jumpStrength; }
+
+    function createPipe() {
+      const pipeGap = 150;
+      const pipeTopHeight = Math.floor(Math.random() * (400 - pipeGap));
+      const pipeBottomHeight = 600 - pipeTopHeight - pipeGap;
+
+      const pipeTop = document.createElement("div");
+      pipeTop.classList.add("pipe");
+      pipeTop.style.height = pipeTopHeight + "px";
+      pipeTop.style.top = "0px";
+      pipeTop.style.left = "400px";
+      game.appendChild(pipeTop);
+
+      const pipeBottom = document.createElement("div");
+      pipeBottom.classList.add("pipe");
+      pipeBottom.style.height = pipeBottomHeight + "px";
+      pipeBottom.style.bottom = "0px";
+      pipeBottom.style.left = "400px";
+      game.appendChild(pipeBottom);
+
+      pipes.push({top: pipeTop, bottom: pipeBottom, passed: false});
+    }
+
+    function update() {
+      velocity += gravity;
+      playerTop += velocity;
+      player.style.top = playerTop + "px";
+
+      for(let pipe of pipes) {
+        let pipeLeft = parseInt(pipe.top.style.left);
+        pipe.top.style.left = (pipeLeft - 2) + "px";
+        pipe.bottom.style.left = (pipeLeft - 2) + "px";
+
+        if(50 + 40 > pipeLeft && 50 < pipeLeft + 60 &&
+           (playerTop < parseInt(pipe.top.style.height) || playerTop + 40 > 600 - parseInt(pipe.bottom.style.height))) {
+          alert("Não faz mal, mon amour 💕 tenta de novo!");
+          location.reload();
+        }
+
+        if(!pipe.passed && pipeLeft + 60 < 50) {
+          score++;
+          scoreText.innerText = "Pontos: " + score;
+          pipe.passed = true;
+        }
+      }
+
+      if(playerTop + 40 > 600 || playerTop < 0) {
+        alert("Não faz mal, mon amour 💕 tenta de novo!");
+        location.reload();
+      }
+    }
+
+    setInterval(createPipe, 2500);
+    setInterval(update, 20);
+  </script>
+</body>
+</html>
